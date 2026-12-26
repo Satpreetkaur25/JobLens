@@ -267,6 +267,65 @@ with right:
 
     st.plotly_chart(fig, use_container_width=True)
 
+# ---------------- SALARY DISTRIBUTION ----------------
+st.markdown(
+    '<p class="section-title">💰 Salary Distribution</p>',
+    unsafe_allow_html=True
+)
+
+salary_data = filtered["salary_mid_inr"].dropna()
+
+if not salary_data.empty:
+    fig = px.histogram(
+        salary_data,
+        nbins=10,
+        title="Distribution of Salary Midpoints",
+        labels={
+            "value": "Salary Midpoint (INR)",
+            "count": "Number of Jobs"
+        },
+        color_discrete_sequence=["#315b89"]
+    )
+
+    fig.update_layout(
+        template="plotly_white",
+        margin=dict(l=15, r=15, t=55, b=15)
+    )
+
+    st.plotly_chart(fig, use_container_width=True)
+else:
+    st.info("No salary data available.")
+
+# ---------------- EXPERIENCE LEVEL ANALYSIS ----------------
+st.markdown(
+    '<p class="section-title">👩‍💻 Experience Level Analysis</p>',
+    unsafe_allow_html=True
+)
+
+experience_counts = (
+    filtered["experience_level"]
+    .value_counts()
+    .rename_axis("experience_level")
+    .reset_index(name="job_count")
+)
+
+fig = px.pie(
+    experience_counts,
+    names="experience_level",
+    values="job_count",
+    title="Job Postings by Experience Level",
+    hole=0.35,
+    color_discrete_sequence=["#17365d", "#527da9", "#91abc8", "#c6d5e6"]
+)
+
+fig.update_layout(
+    template="plotly_white",
+    margin=dict(l=15, r=15, t=55, b=15)
+)
+
+st.plotly_chart(fig, use_container_width=True)
+
+
 # ---------------- SKILLS ANALYSIS ----------------
 st.markdown(
     '<p class="section-title">💡 In-Demand Skills</p>',
@@ -313,6 +372,50 @@ else:
     st.info("No skill information available.")
 
 st.divider()
+
+# ---------------- AUTOMATIC INSIGHTS ----------------
+st.markdown(
+    '<p class="section-title">🧠 Key Insights & Findings</p>',
+    unsafe_allow_html=True
+)
+
+insight1, insight2 = st.columns(2)
+
+with insight1:
+    top_location = filtered["location"].value_counts().idxmax()
+    st.info(
+        f"📍 **Top Hiring Location:** {top_location} "
+        f"({filtered['location'].value_counts().max()} job postings)"
+    )
+
+    if not valid_salary.empty:
+        salary_by_role = (
+            filtered.dropna(subset=["salary_mid_inr"])
+            .groupby("job_title")["salary_mid_inr"]
+            .median()
+        )
+        if not salary_by_role.empty:
+            top_salary_role = salary_by_role.idxmax()
+            st.success(
+                f"💰 **Highest Median Salary Role:** {top_salary_role} "
+                f"(₹{salary_by_role.max():,.0f})"
+            )
+
+with insight2:
+    if skill_rows:
+        top_skill = pd.DataFrame(skill_rows)["skill"].value_counts()
+        st.info(
+            f"💡 **Most Mentioned Skill:** {top_skill.index[0]} "
+            f"({top_skill.iloc[0]} mentions)"
+        )
+
+    top_experience = filtered["experience_level"].value_counts()
+    if not top_experience.empty:
+        st.success(
+            f"👩‍💻 **Most Common Experience Level:** "
+            f"{top_experience.index[0]} ({top_experience.iloc[0]} jobs)"
+        )
+
 
 # ---------------- JOB POSTINGS TABLE ----------------
 st.markdown(
