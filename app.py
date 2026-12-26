@@ -109,6 +109,9 @@ with st.expander("Data quality summary"):
     st.write(f"Rows loaded: **{len(raw)}**")
     st.write(f"Exact duplicate rows: **{int(raw.duplicated().sum())}**")
     st.write("Missing values by column:")
-    st.dataframe(raw.isna().sum().rename("missing_values").reset_index(names="column"), use_container_width=True, hide_index=True)
+    missing_values = raw.isna().sum().rename("missing_values").reset_index()
+missing_values.columns = ["column", "missing_values"]
+
+st.dataframe(missing_values, use_container_width=True, hide_index=True)
 
 st.caption("Portfolio demo: sample records are illustrative, not live job-market statistics. Replace them with a dated, reliable dataset before drawing real-world conclusions.")
